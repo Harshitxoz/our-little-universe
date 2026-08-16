@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Join · Our Little Universe{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <section class="auth-card compact-auth">
+    <div class="auth-body">
+      {% if invalid %}
+        <div class="big-icon">🔐</div>
+        <p class="kicker">Private invitation</p>
+        <h2>This invite isn't valid.</h2>
+        <p class="muted">It may have been revoked or already used.</p>
+        <a class="button button-primary full" href="{{ url_for('login') }}">Back to login</a>
+      {% elif full %}
+        <div class="big-icon">🌻</div>
+        <p class="kicker">Our little universe is full</p>
+        <h2>All 3 places are taken.</h2>
+        <p class="muted">Ask the owner if a member should be removed.</p>
+        <a class="button button-primary full" href="{{ url_for('login') }}">Back to login</a>
+      {% else %}
+        <div class="big-icon">🌻</div>
+        <p class="kicker">Private invitation</p>
+        <h2>You found your way in.</h2>
+        <p class="muted">Create your private account. This invitation can only be used once.</p>
+
+        <form method="post" class="form-stack">
+          <label>Display name
+            <input name="display_name" placeholder="What should we call you?" required>
+          </label>
+          <label>Username
+            <input name="username" autocomplete="username" required>
+          </label>
+          <label>Password
+            <input type="password" name="password" minlength="8" required>
+          </label>
+          <label>Confirm password
+            <input type="password" name="confirm_password" minlength="8" required>
+          </label>
+          <button class="button button-primary full" type="submit">Join our universe ✨</button>
+        </form>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

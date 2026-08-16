@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Our Memories — Home{% endblock %}
+{% block content %}
+<div class="memory-home">
+  <section class="memory-hero">
+    <img class="memory-hero-image" src="{{ url_for('cover') }}" alt="Our favorite memory">
+    <div class="memory-hero-overlay"></div>
+    <div class="hero-floating-petals" aria-hidden="true">
+      <span>🍂</span><span>🌼</span><span>🍂</span><span>🌿</span><span>🍂</span><span>🌼</span>
+    </div>
+
+    <div class="hero-sunflower hero-sunflower-left">🌻</div>
+    <div class="hero-sunflower hero-sunflower-right">🌻</div>
+    <div class="hero-cat cat-left" aria-hidden="true">🐱</div>
+    <div class="hero-cat cat-right" aria-hidden="true">🐱</div>
+
+    <div class="memory-hero-copy">
+      <p class="hero-small">Every moment</p>
+      <h1>with you is my<br><span>favorite♡</span></h1>
+      <p class="hero-subtitle">A little place for our<br>biggest memories 💛</p>
+      <div class="hero-buttons">
+        <a class="memory-button light" href="{{ url_for('timeline') }}">▣ &nbsp; Explore Timeline</a>
+        <a class="memory-button gold" href="{{ url_for('add_photo') }}">＋ &nbsp; Add Memory</a>
+      </div>
+    </div>
+
+    <div class="hero-stats" aria-label="Universe stats">
+      <div class="hero-stat">
+        <span class="hero-stat-value">{{ counts.values()|sum }}</span>
+        <span class="hero-stat-label">Memories</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-value">{{ journey.values()|select|list|length }}</span>
+        <span class="hero-stat-label">Years</span>
+      </div>
+    </div>
+
+    <span class="hero-scroll-hint" aria-hidden="true">⌄</span>
+
+    {% if current_role == "owner" %}
+    <a class="hero-cover-button" href="{{ url_for('owner_cover') }}">📷 &nbsp; Change Cover Photo</a>
+    {% endif %}
+  </section>
+
+  <section class="welcome-row reveal">
+    <div>
+      <h2>Welcome back, {{ current_display_name or current_user }} <span>🌻</span></h2>
+      <p>Collection of our beautiful memories 💛</p>
+      <span class="story-chip">★ &nbsp;our story since {{ years[0] }}</span>
+    </div>
+    <div class="quote-card">
+      <span>“</span>
+      <p>Some memories never fade,<br>they just <b>get more beautiful</b><br>with time.</p>
+      <span class="quote-cat">🐱</span>
+    </div>
+  </section>
+
+  <section class="category-showcase reveal">
+    {% set category_list = [
+      ('together', '❤️', 'Together', 'Photos', 'tile-together'),
+      ('funny', '😂', 'Funny', 'Moments', 'tile-funny'),
+      ('special', '🌻', 'Special', 'Memories', 'tile-special'),
+      ('cute', '🐱', 'Cute &', 'Random', 'tile-cute'),
+      ('trips', '🏞️', 'Trips &', 'Places', 'tile-trips')
+    ] %}
+    {% for key, icon, line1, line2, accent in category_list %}
+      {% if key in categories %}
+      <a class="showcase-card {{ accent }}" href="{{ url_for('gallery', category=key) }}">
+        <div class="showcase-icon">{{ icon }}</div>
+        <h3>{{ line1 }}<br>{{ line2 }}</h3>
+        <div class="showcase-meta">
+          <strong>{{ counts[key] }}</strong>
+          <small>memories</small>
+        </div>
+      </a>
+      {% endif %}
+    {% endfor %}
+  </section>
+
+  <section class="journey-panel reveal">
+    <div class="journey-heading">
+      <h2>🗓️ Our Journey Timeline</h2>
+      <a href="{{ url_for('timeline') }}">View Full Timeline &nbsp;›</a>
+    </div>
+    <div class="journey-line">
+      {% for year in years %}
+      <div class="journey-year">
+        <a href="{{ url_for('timeline') }}">{{ year }}</a>
+        {% if not loop.last %}<i></i>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% if latest %}
+    <div class="journey-photos">
+  {% for year in years %}
+    {% set item = journey.get(year) %}
+
+    {% if item %}
+      <button
+        type="button"
+        class="journey-photo"
+        data-lightbox-src="{{ url_for('media', photo_id=item._id) }}"
+        data-lightbox-title="{{ item.title|e }}"
+        data-lightbox-caption="{{ item.caption|e }}"
+        data-lightbox-date="{{ item.photo_date.strftime('%d %b %Y') if item.photo_date else item.year }}"
+      >
+        <img
+          src="{{ url_for('media', photo_id=item._id) }}"
+          alt="{{ item.title|e }}"
+          loading="lazy"
+        >
+        <span class="journey-photo-year">{{ item.photo_date.strftime('%Y') if item.photo_date else item.year }}</span>
+      </button>
+    {% else %}
+      <div class="journey-photo placeholder">
+        <span>🌻</span>
+      </div>
+    {% endif %}
+  {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="recent-panel reveal">
+    <div class="recent-heading">
+      <h2>🌻 Recent Memories</h2>
+      <a href="{{ url_for('search') }}">View All</a>
+    </div>
+    {% if latest %}
+    <div class="recent-strip">
+      {% for item in latest[:6] %}
+      {% include "_photo_card.html" %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-memory-state">
+      <div>🌻</div>
+      <h3>Your first memory is waiting.</h3>
+      <p>Add a photo and start building your little universe.</p>
+      <a class="memory-button gold" href="{{ url_for('add_photo') }}">＋ Add New Memory</a>
+    </div>
+    {% endif %}
+  </section>
+
+  <div class="big-add-memory reveal">
+    <a href="{{ url_for('add_photo') }}">
+      <span>＋</span>
+      <b>Add New Memory</b>
+      <small>Add photos to our collection</small>
+    </a>
+  </div>
+
+  <footer class="memory-footer reveal">🌻 &nbsp; Made with 💛 for our little universe &nbsp; 🌻</footer>
+</div>
+{% endblock %}

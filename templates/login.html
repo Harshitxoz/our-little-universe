@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Private Entry · Our Little Universe{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <section class="auth-card">
+    <div class="auth-cover">
+      <img src="{{ url_for('cover') }}" alt="Our memory">
+      <div class="auth-cover-overlay"></div>
+      <div class="auth-brand">
+        <span>🌻</span>
+        <p>Our Little</p>
+        <h1>Universe</h1>
+      </div>
+    </div>
+
+    <div class="auth-body">
+      <p class="kicker">Private memory garden</p>
+      <h2>Welcome back.</h2>
+      <p class="muted">A quiet little place for the photos and moments we want to keep.</p>
+
+      <form method="post" class="form-stack">
+        <label>Username
+          <input name="username" autocomplete="username" required autofocus>
+        </label>
+        <label>Password
+          <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <button class="button button-primary full" type="submit">Enter our universe <span>→</span></button>
+      </form>
+
+      <div class="auth-note">🔒 Private access · Maximum 3 people</div>
+      <a class="invite-link" href="#" onclick="showInviteHelp(event)">Have an invite code?</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

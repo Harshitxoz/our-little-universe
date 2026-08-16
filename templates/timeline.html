@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Timeline · Our Little Universe{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <a class="back" href="{{ url_for('index') }}">← Home</a>
+  <p class="kicker">From then to now</p>
+  <h1>Our Timeline <span>✦</span></h1>
+  <p class="muted">Every year gets a little chapter.</p>
+</section>
+
+<div class="timeline">
+{% for year, items in grouped.items() %}
+  <section class="timeline-year">
+    <div class="timeline-dot"></div>
+    <div class="timeline-year-label">{{ year }}</div>
+    <div class="timeline-content">
+      <div class="timeline-head">
+        <h2>{{ year }}</h2>
+        <span>{{ items|length }} memory{% if items|length != 1 %}s{% endif %}</span>
+      </div>
+      <div class="memory-grid">
+        {% for item in items %}
+          {% include "_photo_card.html" %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endfor %}
+</div>
+
+{% if not grouped %}
+<div class="empty-card">
+  <span>🌱</span>
+  <h3>Your timeline starts with the next memory.</h3>
+  <a class="button button-primary" href="{{ url_for('add_photo') }}">Add Memory</a>
+</div>
+{% endif %}
+{% endblock %}

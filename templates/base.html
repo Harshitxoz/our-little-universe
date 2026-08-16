@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff4d8">
+  <script>document.documentElement.classList.add("js");</script>
+  <title>{% block title %}Our Little Universe{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&family=Pacifico&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="petal p1">✦</span><span class="petal p2">✿</span>
+    <span class="petal p3">✦</span><span class="petal p4">✿</span><span class="petal p5">✦</span>
+    <span class="glow g1"></span><span class="glow g2"></span><span class="glow g3"></span>
+  </div>
+
+  {% if current_user %}
+  <header class="site-header">
+    <a href="{{ url_for('index') }}" class="site-brand">
+      <span class="site-brand-flower">🌻</span>
+      <span class="site-brand-text">Our Memories</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Main navigation">
+      <a class="{{ 'active' if request.endpoint == 'index' else '' }}" href="{{ url_for('index') }}">Home</a>
+      <a class="{{ 'active' if request.endpoint == 'gallery' else '' }}" href="{{ url_for('gallery', category='together') }}">Gallery</a>
+      <a class="{{ 'active' if request.endpoint == 'timeline' else '' }}" href="{{ url_for('timeline') }}">Timeline</a>
+      <a href="{{ url_for('add_photo') }}">Add Photo</a>
+      <a href="{{ url_for('search') }}">About Us</a>
+    </nav>
+
+    <div class="site-actions">
+      <button class="theme-button" type="button" aria-label="Toggle theme" title="Toggle theme">☾</button>
+      <details class="profile-menu site-profile">
+        <summary>
+          <span class="avatar">{{ (current_display_name or current_user)[0]|upper }}</span>
+          <span class="profile-name">Hello, {{ current_display_name or current_user }}</span>
+          <span>⌄</span>
+        </summary>
+        <div class="profile-popover">
+          <small>{{ "Owner" if current_role == "owner" else "Private member" }}</small>
+          {% if current_role == "owner" %}
+          <a href="{{ url_for('owner_invites') }}">Manage Access</a>
+          <a href="{{ url_for('owner_cover') }}">Change Cover</a>
+          {% endif %}
+          <form method="post" action="{{ url_for('logout') }}">
+            <button type="submit">Logout</button>
+          </form>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <nav class="mobile-nav">
+    <a href="{{ url_for('index') }}">⌂<span>Home</span></a>
+    <a href="{{ url_for('timeline') }}">▦<span>Timeline</span></a>
+    <a class="mobile-add" href="{{ url_for('add_photo') }}">＋</a>
+    <a href="{{ url_for('gallery', category='together') }}">♡<span>Gallery</span></a>
+    <a href="{{ url_for('search') }}">⌕<span>Search</span></a>
+  </nav>
+  {% endif %}
+
+  <main class="shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="toast-stack">
+        {% for category, message in messages %}
+          <div class="toast {{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

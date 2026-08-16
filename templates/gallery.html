@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Our Little Universe{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <a class="back" href="{{ url_for('index') }}">← Home</a>
+  <p class="kicker">Our photo garden</p>
+  <h1>{{ title }} <span>{{ categories[category].icon }}</span></h1>
+  <p class="muted">{{ items|length }} memories in this corner.</p>
+
+  <div class="year-filters">
+    <a class="{{ 'active' if not selected_year else '' }}" href="{{ url_for('gallery', category=category) }}">All</a>
+    {% for y in years|reverse %}
+      <a class="{{ 'active' if selected_year == y|string else '' }}" href="{{ url_for('gallery', category=category, year=y) }}">{{ y }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+{% if items %}
+<div class="memory-grid">
+  {% for item in items %}
+    {% include "_photo_card.html" %}
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-card">
+  <span>{{ categories[category].icon }}</span>
+  <h3>This corner is waiting for a memory.</h3>
+  <a class="button button-primary" href="{{ url_for('add_photo') }}">＋ Add Memory</a>
+</div>
+{% endif %}
+{% endblock %}

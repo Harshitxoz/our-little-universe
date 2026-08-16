@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Manage Access · Our Little Universe{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <a class="back" href="{{ url_for('index') }}">← Home</a>
+  <p class="kicker">Owner only</p>
+  <h1>Manage <span>Access.</span> 🔐</h1>
+  <p class="muted">Only you can create invitations. There can be exactly 3 accounts.</p>
+</section>
+
+<div class="owner-grid">
+  <section class="owner-card highlight">
+    <div class="owner-card-head">
+      <div>
+        <p class="kicker">Private invitations</p>
+        <h2>Invite someone</h2>
+      </div>
+      <span class="slot-count">{{ user_count }}/{{ max_users }}</span>
+    </div>
+    {% if user_count < max_users %}
+      <form method="post">
+        <button class="button button-primary full" type="submit">＋ Generate one-time invite</button>
+      </form>
+    {% else %}
+      <div class="limit-message">All three private places are currently occupied.</div>
+    {% endif %}
+  </section>
+
+  <section class="owner-card">
+    <p class="kicker">Current members</p>
+    <h2>Our three seats</h2>
+    <div class="member-list">
+      {% for member in members %}
+      <div class="member-row">
+        <span class="avatar large">{{ member.get('display_name', member.username)[0]|upper }}</span>
+        <div>
+          <strong>{{ member.get('display_name', member.username) }}</strong>
+          <small>@{{ member.username }} · {{ "Owner" if member.role == "owner" else "Member" }}</small>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<section class="owner-card">
+  <div class="owner-card-head">
+    <div>
+      <p class="kicker">Unused</p>
+      <h2>Active invites</h2>
+    </div>
+  </div>
+  {% if active %}
+    <div class="invite-list">
+      {% for invite in active %}
+      <div class="invite-row">
+        <div>
+          <code>{{ invite.code }}</code>
+          <small>Created {{ invite.created_at.strftime('%d %b %Y · %I:%M %p') }}</small>
+        </div>
+        <div class="invite-actions">
+          <button class="button button-soft copy-invite" data-code="{{ invite.code }}" type="button">Copy</button>
+          <form method="post" action="{{ url_for('revoke_invite', invite_id=invite._id) }}">
+            <button class="button button-danger" type="submit">Revoke</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-small">No active invitation codes.</div>
+  {% endif %}
+</section>
+{% endblock %}

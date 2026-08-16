@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Search · Our Little Universe{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <p class="kicker">Find a page</p>
+  <h1>Search <span>Memories.</span></h1>
+  <form class="big-search" action="{{ url_for('search') }}" method="get">
+    <span>⌕</span>
+    <input name="q" value="{{ q }}" placeholder="Try sunset, birthday, trip..." autofocus>
+    <button type="submit">Search</button>
+  </form>
+</section>
+
+{% if q %}
+<p class="result-note">Results for “{{ q }}”</p>
+{% endif %}
+
+{% if items %}
+<div class="memory-grid">
+  {% for item in items %}
+    {% include "_photo_card.html" %}
+  {% endfor %}
+</div>
+{% elif q %}
+<div class="empty-card">
+  <span>⌕</span>
+  <h3>No memory found.</h3>
+  <p>Try another word or category.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+<article class="memory-card" data-memory-card>
+  <button class="memory-open" type="button"
+          data-lightbox-src="{{ url_for('media', photo_id=item._id) }}"
+          data-lightbox-title="{{ item.title|e }}"
+          data-lightbox-caption="{{ item.caption|e }}"
+          data-lightbox-date="{{ item.photo_date.strftime('%d %b %Y') if item.photo_date else item.year }}">
+    <img src="{{ url_for('media', photo_id=item._id) }}" alt="{{ item.title|e }}" loading="lazy">
+    <span class="photo-expand">⤢</span>
+  </button>
+  <div class="memory-meta">
+    <div>
+      <span class="date">{{ item.photo_date.strftime('%d %b %Y') if item.photo_date else item.year }}</span>
+      <h3>{{ item.title }}</h3>
+      {% if item.caption %}<p>{{ item.caption }}</p>{% endif %}
+    </div>
+    <form method="post" action="{{ url_for('delete_photo', photo_id=item._id) }}"
+          onsubmit="return confirm('Delete this memory permanently? This cannot be undone.');">
+      <button class="delete-button" title="Delete photo" aria-label="Delete photo">⌫</button>
+    </form>
+  </div>
+</article>

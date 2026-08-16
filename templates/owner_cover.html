@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Change Cover · Our Little Universe{% endblock %}
+{% block content %}
+<section class="form-layout">
+  <div class="form-copy">
+    <a class="back" href="{{ url_for('index') }}">← Home</a>
+    <p class="kicker">Owner only</p>
+    <h1>Change the <span>cover.</span></h1>
+    <p class="muted">This is the photo that lives behind “Our Little Universe” on the home page.</p>
+  </div>
+
+  <form class="glass-form" method="post" enctype="multipart/form-data">
+    <div class="cover-preview">
+      <img src="{{ url_for('cover') }}" alt="Current cover">
+    </div>
+    <label class="upload-zone" for="cover">
+      <span class="upload-icon">＋</span>
+      <strong id="cover-label">Choose a new cover</strong>
+      <small>Use a landscape image for the best hero composition.</small>
+      <input id="cover" type="file" name="cover" accept="image/*" required>
+    </label>
+    <button class="button button-primary full" type="submit">Make this the new cover ✨</button>
+  </form>
+</section>
+{% endblock %}
