@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}About Us · Our Little Universe{% endblock %}
+{% block content %}
+<section class="about-page reveal">
+  <div class="about-hero">
+    <span class="about-sunflower">🌻</span>
+    <span class="about-cat">🐱</span>
+    <p class="kicker">Our little corner of the internet</p>
+    <h1>Our Little <span>Universe</span></h1>
+    <p class="about-sub">A private little place for our biggest memories — warm, golden and all ours.</p>
+  </div>
+
+  <div class="about-grid">
+    <div class="about-card">
+      <div class="about-icon">🌻</div>
+      <h3>Why sunflowers?</h3>
+      <p>Sunflowers always turn toward the light — just like we turn toward the moments that make us smile. Every photo here is a little petal of our story.</p>
+    </div>
+    <div class="about-card">
+      <div class="about-icon">📖</div>
+      <h3>Our storybook</h3>
+      <p>From the first hello to the little everyday adventures, each memory is a page. Together they read like our favourite book — the one we never want to finish.</p>
+    </div>
+    <div class="about-card">
+      <div class="about-icon">🐱</div>
+      <h3>Home, with cats</h3>
+      <p>Every great story has a few soft characters in it. Ours are small, fluffy and usually asleep in the sunniest spot of the room.</p>
+    </div>
+  </div>
+
+  <div class="about-quote">
+    <span class="about-quote-mark">“</span>
+    <p>We are made of the moments we keep —<br>and every moment here is one we’ll always keep.</p>
+    <span class="about-cat-big">🐱</span>
+  </div>
+
+  <div class="about-actions">
+    <a class="memory-button gold" href="{{ url_for('timeline') }}">🗓 &nbsp;Explore Our Journey</a>
+    <a class="memory-button light" href="{{ url_for('add_photo') }}">＋ &nbsp;Add a Memory</a>
+  </div>
+</section>
+{% endblock %}

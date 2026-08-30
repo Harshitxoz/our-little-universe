@@ -5,25 +5,26 @@
   <div class="form-copy">
     <a class="back" href="{{ url_for('index') }}">← Home</a>
     <p class="kicker">Save a page</p>
-    <h1>Add a <span>memory.</span></h1>
+    <h1>Upload New <span>Memory 🌻</span></h1>
     <p class="muted">Give the photo a little context so it finds its place in the universe.</p>
     <div class="floating-sun">🌻</div>
   </div>
 
   <form class="glass-form" method="post" enctype="multipart/form-data">
-    <label class="upload-zone" for="photo">
+    <label class="upload-zone drop-zone" for="photo" data-drop-zone>
       <span class="upload-icon">＋</span>
-      <strong id="file-label">Choose a photo</strong>
+      <strong id="file-label">Drag & drop or choose a photo</strong>
       <small>JPG · PNG · WEBP · GIF · HEIC · max 20 MB</small>
       <input id="photo" type="file" name="photo" accept="image/*" required>
     </label>
+    <div class="upload-preview" hidden><img alt="Selected photo preview"></div>
 
     <div class="form-grid-2">
       <label>Category
         <select name="category" required>
           <option value="">Choose...</option>
           {% for key, info in categories.items() %}
-          <option value="{{ key }}">{{ info.name }}</option>
+          <option value="{{ key }}">{{ info.icon }} {{ info.name }}</option>
           {% endfor %}
         </select>
       </label>

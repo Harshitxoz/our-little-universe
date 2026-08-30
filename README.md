@@ -11,18 +11,25 @@ A responsive private memory gallery built with Flask + MongoDB Atlas + MongoDB G
 - Invite codes are random, single-use and stored in MongoDB.
 - Owner can revoke unused invite codes.
 - Owner can replace the cover photo.
-- Cover photo defaults to the supplied boat photo.
+- Cover photo defaults to the supplied default cover.
 - Together / Funny / Special Moments / Cute & Random / Trips & Places.
-- Timeline from 2021 onward.
+- Data-driven timeline from 2021 onward (years are derived from each photo's real
+  `year` field, with a safe fallback to `photo_date` / `created_at` for older documents).
+- Per-year journey pages (`/timeline/<year>`).
 - Add photos with title, caption, category, date and year.
+- Drag-and-drop upload with a live preview.
 - Delete photo from every gallery/timeline/search card.
+- Favorite / unfavorite memories (per-member, stored in a dedicated `favorites` collection).
 - MongoDB GridFS stores actual images.
 - Photo URLs require authentication.
-- Responsive layout for laptop, tablet and phone.
-- Floating sunflower petals, glowing particles, animated blobs and soft transitions.
-- Search memories.
-- Full-screen photo viewer/lightbox.
+- Responsive layout for laptop, tablet and phone (hamburger menu + slide-in drawer on mobile).
+- Soft sunflower / warm-cream aesthetic with a full dark mode (saved to `localStorage`).
+- Floating petals, glowing particles, gentle hover + reveal transitions.
+- Search memories + a quick client-side gallery filter.
+- Full-screen photo viewer/lightbox with next/prev, counter, date, category and favorite.
 - Owner management screen for invites and cover.
+- Pages: Home, Gallery (All + per category + per year), Our Journey, Year chapters,
+  Add Photo, My Favorites, About Us, Settings, private login/join, and a themed 404.
 
 ## First setup
 
@@ -66,7 +73,7 @@ http://127.0.0.1:5000
 ## Invite flow
 
 1. Login as the owner.
-2. Open `Manage Access`.
+2. Open `Invite Members` (owner profile menu → Manage Access).
 3. Click `Generate invite`.
 4. Copy the generated code/link.
 5. Send it privately to one person.
@@ -84,6 +91,7 @@ The application creates:
 - `photos`
 - `invites`
 - `settings`
+- `favorites` (member photo favourites)
 - `fs.files`
 - `fs.chunks`
 
@@ -95,15 +103,3 @@ The application creates:
 - In MongoDB Atlas Network Access, allow only the IPs you need while developing.
 - For public deployment, use HTTPS.
 - For production, turn Flask debug mode off.
-
-## Cover
-
-The supplied photo is included as:
-
-`static/images/default-cover.png`
-
-The owner can replace it from `Manage Cover`.
-
-## UI redesign
-
-The home page has been redesigned to closely match the supplied reference: a warm cream/yellow memory-journal aesthetic, full-width cover hero, sunflower/cat accents, rounded category cards, journey timeline, recent-memory strip, and a prominent Add New Memory button. Existing Flask routes, MongoDB/GridFS storage, authentication, cover management, gallery, timeline, search and delete functionality are preserved.

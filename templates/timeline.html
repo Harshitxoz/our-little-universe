@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Timeline · Our Little Universe{% endblock %}
+{% block title %}Our Journey · Our Little Universe{% endblock %}
 {% block content %}
 <section class="page-intro">
   <a class="back" href="{{ url_for('index') }}">← Home</a>
   <p class="kicker">From then to now</p>
-  <h1>Our Timeline <span>✦</span></h1>
-  <p class="muted">Every year gets a little chapter.</p>
+  <h1>Our <span>Journey.</span> 🗓️</h1>
+  <p class="muted">Every year gets a little chapter — click one to relive it.</p>
 </section>
 
 <div class="timeline">
@@ -17,11 +17,27 @@
       <div class="timeline-head">
         <h2>{{ year }}</h2>
         <span>{{ items|length }} memory{% if items|length != 1 %}s{% endif %}</span>
+        <a class="timeline-open" href="{{ url_for('timeline_year', year=year) }}">Open year &nbsp;›</a>
       </div>
-      <div class="memory-grid">
-        {% for item in items %}
-          {% include "_photo_card.html" %}
+      <div class="timeline-previews">
+        {% for item in items[:3] %}
+        <button type="button" class="journey-photo timeline-preview"
+          data-lightbox-src="{{ url_for('media', photo_id=item._id) }}"
+          data-lightbox-title="{{ item.title|e }}"
+          data-lightbox-caption="{{ item.caption|e }}"
+          data-lightbox-date="{{ item.photo_date.strftime('%d %b %Y') if item.photo_date else year }}"
+          data-lightbox-category="{{ categories.get(item.category, {}).get('name', item.category) }}"
+          data-lightbox-photo-id="{{ item._id }}"
+          data-lightbox-favorite="{{ 'true' if (item._id|string) in favorite_ids else 'false' }}">
+          <img src="{{ url_for('media', photo_id=item._id) }}" alt="{{ item.title|e }}" loading="lazy">
+        </button>
         {% endfor %}
+        {% if items|length > 3 %}
+        <a class="timeline-preview more" href="{{ url_for('timeline_year', year=year) }}">
+          <strong>+{{ items|length - (items[:3]|length) }}</strong>
+          <small>more</small>
+        </a>
+        {% endif %}
       </div>
     </div>
   </section>

@@ -1,11 +1,15 @@
-<article class="memory-card" data-memory-card>
+<article class="memory-card" data-memory-card data-photo-id="{{ item._id }}">
   <button class="memory-open" type="button"
           data-lightbox-src="{{ url_for('media', photo_id=item._id) }}"
           data-lightbox-title="{{ item.title|e }}"
           data-lightbox-caption="{{ item.caption|e }}"
-          data-lightbox-date="{{ item.photo_date.strftime('%d %b %Y') if item.photo_date else item.year }}">
+          data-lightbox-date="{{ item.photo_date.strftime('%d %b %Y') if item.photo_date else item.year }}"
+          data-lightbox-category="{{ categories.get(item.category, {}).get('name', item.category) }}"
+          data-lightbox-photo-id="{{ item._id }}"
+          data-lightbox-favorite="{{ 'true' if (item._id|string) in favorite_ids else 'false' }}">
     <img src="{{ url_for('media', photo_id=item._id) }}" alt="{{ item.title|e }}" loading="lazy">
     <span class="photo-expand">⤢</span>
+    <span class="photo-category">{{ categories.get(item.category, {}).get('icon', '🌻') }} {{ categories.get(item.category, {}).get('name', item.category) }}</span>
   </button>
   <div class="memory-meta">
     <div>
@@ -13,9 +17,15 @@
       <h3>{{ item.title }}</h3>
       {% if item.caption %}<p>{{ item.caption }}</p>{% endif %}
     </div>
-    <form method="post" action="{{ url_for('delete_photo', photo_id=item._id) }}"
-          onsubmit="return confirm('Delete this memory permanently? This cannot be undone.');">
-      <button class="delete-button" title="Delete photo" aria-label="Delete photo">⌫</button>
-    </form>
+    <div class="memory-actions">
+      <button class="fav-button {{ 'is-fav' if (item._id|string) in favorite_ids else '' }}" type="button"
+              data-fav-toggle="{{ item._id }}" aria-label="Toggle favorite" title="Favorite">
+        <span class="fav-icon">♡</span>
+      </button>
+      <form method="post" action="{{ url_for('delete_photo', photo_id=item._id) }}"
+            onsubmit="return confirm('Delete this memory permanently? This cannot be undone.');">
+        <button class="delete-button" title="Delete photo" aria-label="Delete photo">⌫</button>
+      </form>
+    </div>
   </div>
 </article>

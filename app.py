@@ -35,6 +35,7 @@ users = db.users
 photos = db.photos
 invites = db.invites
 settings = db.settings
+favorites_col = db.favorites
 fs = GridFS(db)
 
 users.create_index([("username", ASCENDING)], unique=True)
@@ -43,6 +44,7 @@ photos.create_index([("category", ASCENDING), ("year", DESCENDING), ("photo_date
 photos.create_index([("created_at", DESCENDING)])
 invites.create_index([("code", ASCENDING)], unique=True)
 invites.create_index([("created_at", DESCENDING)])
+favorites_col.create_index([("user_id", ASCENDING), ("photo_id", ASCENDING)])
 
 CATEGORIES = {
     "together": {"name": "Together", "icon": "♡", "accent": "rose"},
@@ -101,6 +103,30 @@ def allowed_file(upload):
     )
 
 
+def get_photo_year(photo):
+    """Safely determine the year a memory belongs to.
+
+    Prefers the explicit ``year`` field, then falls back to ``photo_date``
+    and finally ``created_at`` so older documents without a ``year`` field
+    still appear on the correct timeline year.
+    """
+    year = photo.get("year")
+    if year is not None:
+        try:
+            return int(year)
+        except (TypeError, ValueError):
+            pass
+
+    for field in ("photo_date", "created_at"):
+        value = photo.get(field)
+        if value:
+            try:
+                return value.year
+            except AttributeError:
+                pass
+    return None
+
+
 def seed_owner():
     username = os.getenv("OWNER_USERNAME", "").strip()
     password = os.getenv("OWNER_PASSWORD", "")
@@ -149,10 +175,21 @@ def get_counts():
     }
 
 
+def get_favorite_ids(user_id):
+    return {
+        fav["photo_id"]
+        for fav in favorites_col.find({"user_id": user_id}, {"photo_id": 1})
+    }
+
+
 @app.context_processor
 def inject_globals():
     site = get_cover()
     total_users = users.count_documents({})
+    favorite_ids = (
+        get_favorite_ids(session["user_id"])
+        if "user_id" in session else set()
+    )
     return {
         "categories": CATEGORIES,
         "current_user": session.get("username"),
@@ -162,6 +199,7 @@ def inject_globals():
         "site": site,
         "user_count": total_users,
         "max_users": MAX_USERS,
+        "favorite_ids": favorite_ids,
     }
 
 
@@ -171,20 +209,26 @@ def index():
         return redirect(url_for("login"))
 
     latest = list(
-        photos.find().sort("created_at", DESCENDING).limit(8)
+        photos.find().sort("created_at", DESCENDING).limit(12)
     )
 
-    # Pick the newest photo for each timeline year.
+    # Data-driven journey: group every photo by its real year. The year comes
+    # from the ``year`` field, or is safely derived from photo_date/created_at
+    # for older documents that predate that field.
     years = list(range(2021, max(datetime.now().year, 2026) + 1))
 
-    journey = {}
+    per_year = {}
+    for photo in photos.find().sort([("photo_date", DESCENDING), ("created_at", DESCENDING)]):
+        photo_year = get_photo_year(photo)
+        if photo_year and photo_year in years:
+            entry = per_year.setdefault(photo_year, {"photo": photo, "count": 0})
+            entry["count"] += 1
 
-    for year in years:
-        photo = photos.find_one(
-            {"year": year},
-            sort=[("photo_date", DESCENDING), ("created_at", DESCENDING)]
-        )
-        journey[year] = photo
+    journey = [
+        {"year": year, "photo": per_year[year]["photo"], "count": per_year[year]["count"]}
+        for year in years
+        if year in per_year
+    ]
 
     counts = get_counts()
 
@@ -193,7 +237,7 @@ def index():
         latest=latest,
         counts=counts,
         journey=journey,
-        years=years
+        years=years,
     )
 
 
@@ -295,6 +339,25 @@ def logout():
     return redirect(url_for("login"))
 
 
+@app.route("/gallery")
+@login_required
+def gallery_all():
+    year = request.args.get("year", "").strip()
+    items = list(
+        photos.find().sort([("photo_date", DESCENDING), ("created_at", DESCENDING)])
+    )
+    if year.isdigit():
+        target = int(year)
+        items = [item for item in items if get_photo_year(item) == target]
+    return render_template(
+        "gallery.html",
+        items=items,
+        category=None,
+        title="All Photos",
+        selected_year=year,
+    )
+
+
 @app.route("/gallery/<category>")
 @login_required
 def gallery(category):
@@ -302,14 +365,16 @@ def gallery(category):
         abort(404)
 
     year = request.args.get("year", "").strip()
-    query = {"category": category}
+    items = list(
+        photos.find({"category": category}).sort(
+            [("photo_date", DESCENDING), ("created_at", DESCENDING)]
+        )
+    )
 
     if year.isdigit():
-        query["year"] = int(year)
+        target = int(year)
+        items = [item for item in items if get_photo_year(item) == target]
 
-    items = list(
-        photos.find(query).sort([("photo_date", DESCENDING), ("created_at", DESCENDING)])
-    )
     return render_template(
         "gallery.html",
         items=items,
@@ -324,12 +389,90 @@ def gallery(category):
 def timeline():
     grouped = {}
     items = list(
-        photos.find().sort([("year", ASCENDING), ("photo_date", ASCENDING)])
+        photos.find().sort([("photo_date", ASCENDING), ("created_at", ASCENDING)])
     )
     for item in items:
-        grouped.setdefault(item["year"], []).append(item)
+        photo_year = get_photo_year(item)
+        if photo_year:
+            grouped.setdefault(photo_year, []).append(item)
 
+    grouped = {year: grouped[year] for year in sorted(grouped)}
     return render_template("timeline.html", grouped=grouped)
+
+
+@app.route("/timeline/<int:year>")
+@login_required
+def timeline_year(year):
+    items = [
+        item for item in photos.find().sort(
+            [("photo_date", ASCENDING), ("created_at", ASCENDING)]
+        )
+        if get_photo_year(item) == year
+    ]
+    return render_template(
+        "timeline_year.html",
+        year=year,
+        items=items,
+    )
+
+
+@app.route("/about")
+@login_required
+def about():
+    return render_template("about.html")
+
+
+@app.route("/settings", endpoint="settings")
+@login_required
+def settings_page():
+    user = users.find_one({"_id": valid_object_id(session["user_id"])})
+    fav_count = favorites_col.count_documents({"user_id": session["user_id"]})
+    photo_total = photos.count_documents({})
+    return render_template(
+        "settings.html",
+        user=user,
+        fav_count=fav_count,
+        photo_total=photo_total,
+    )
+
+
+@app.route("/favorites")
+@login_required
+def favorites():
+    fav_docs = list(favorites_col.find({"user_id": session["user_id"]}))
+    photo_ids = [
+        ObjectId(fav["photo_id"])
+        for fav in fav_docs
+        if ObjectId.is_valid(fav["photo_id"])
+    ]
+    items = []
+    if photo_ids:
+        items = list(
+            photos.find({"_id": {"$in": photo_ids}}).sort(
+                [("photo_date", DESCENDING), ("created_at", DESCENDING)]
+            )
+        )
+    return render_template("favorites.html", items=items)
+
+
+@app.post("/favorite/<photo_id>")
+@login_required
+def toggle_favorite(photo_id):
+    oid = valid_object_id(photo_id)
+    if not photos.find_one({"_id": oid}):
+        return jsonify({"error": "not found"}), 404
+
+    user_id = session["user_id"]
+    existing = favorites_col.find_one({"user_id": user_id, "photo_id": str(oid)})
+    if existing:
+        favorites_col.delete_one({"_id": existing["_id"]})
+        return jsonify({"favorite": False})
+    favorites_col.insert_one({
+        "user_id": user_id,
+        "photo_id": str(oid),
+        "created_at": now(),
+    })
+    return jsonify({"favorite": True})
 
 
 @app.route("/search")
@@ -565,6 +708,11 @@ def cover():
     )
 
 
+@app.errorhandler(404)
+def not_found(_):
+    return render_template("404.html"), 404
+
+
 @app.errorhandler(413)
 def too_large(_):
     flash("That image is larger than 20 MB.", "error")
@@ -572,4 +720,9 @@ def too_large(_):
 
 
 if __name__ == "__main__":
-    app.run(debug=False, use_reloader=False)
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        debug=False,
+        use_reloader=False
+    )

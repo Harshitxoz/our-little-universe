@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Settings · Our Little Universe{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <a class="back" href="{{ url_for('index') }}">← Home</a>
+  <p class="kicker">Account</p>
+  <h1>Settings <span>⚙️</span></h1>
+  <p class="muted">A quick look at your place in the universe.</p>
+</section>
+
+<div class="settings-grid">
+  <section class="owner-card settings-card">
+    <p class="kicker">Profile</p>
+    <div class="settings-avatar-row">
+      <span class="avatar large">{{ (user.get('display_name') or user['username'])[0]|upper }}</span>
+      <div>
+        <h2>{{ user.get('display_name') or user['username'] }}</h2>
+        <small>@{{ user['username'] }}</small>
+      </div>
+    </div>
+    <div class="settings-rows">
+      <div class="settings-row">
+        <span>Role</span>
+        <strong>{{ "Owner 🌻" if user.get('role') == 'owner' else "Private member" }}</strong>
+      </div>
+      <div class="settings-row">
+        <span>Member since</span>
+        <strong>{{ user.get('created_at').strftime('%d %b %Y') if user.get('created_at') else "—" }}</strong>
+      </div>
+      <div class="settings-row">
+        <span>Invited by</span>
+        <strong>{{ user.get('invited_by') or "—" }}</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="owner-card settings-card">
+    <p class="kicker">Preferences</p>
+    <div class="settings-rows">
+      <div class="settings-row">
+        <span>Theme</span>
+        <strong data-current-theme>Light / Dark</strong>
+      </div>
+      <div class="settings-row">
+        <span>Favourite memories</span>
+        <strong>{{ fav_count }}</strong>
+      </div>
+      <div class="settings-row">
+        <span>Photos in the universe</span>
+        <strong>{{ photo_total }}</strong>
+      </div>
+    </div>
+    <p class="settings-note">Your theme choice is remembered on this device.</p>
+  </section>
+
+  <section class="owner-card settings-card">
+    <p class="kicker">Security</p>
+    <h2>Private by design</h2>
+    <p class="settings-note">Your password is stored securely hashed and is never shown here or anywhere else. Only invited people can ever see these pages.</p>
+    <a class="button button-soft full" href="{{ url_for('gallery_all') }}">🔒 &nbsp;Browse the private gallery</a>
+  </section>
+</div>
+{% endblock %}

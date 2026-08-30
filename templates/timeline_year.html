@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Our Journey — {{ year }} · Our Little Universe{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <a class="back" href="{{ url_for('timeline') }}">← Timeline</a>
+  <p class="kicker">Chapter {{ year }}</p>
+  <h1>Our Journey — <span>{{ year }}</span></h1>
+  <p class="muted">{{ items|length }} memory{% if items|length != 1 %}s{% endif %} from this year.</p>
+  <div class="year-filters">
+    {% for y in years|reverse %}
+      {% if y != year %}
+      <a class="{{ 'active' if y == year else '' }}" href="{{ url_for('timeline_year', year=y) }}">{{ y }}</a>
+      {% else %}
+      <span class="year-filter-self">{{ y }}</span>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+{% if items %}
+<div class="memory-grid">
+  {% for item in items %}
+    {% include "_photo_card.html" %}
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-card">
+  <span>🌱</span>
+  <h3>No memories from {{ year }} yet.</h3>
+  <a class="button button-primary" href="{{ url_for('add_photo') }}">Add a memory</a>
+</div>
+{% endif %}
+{% endblock %}

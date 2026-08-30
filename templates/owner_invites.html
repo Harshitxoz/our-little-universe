@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Manage Access · Our Little Universe{% endblock %}
+{% block title %}Invite Members · Our Little Universe{% endblock %}
 {% block content %}
 <section class="page-intro">
   <a class="back" href="{{ url_for('index') }}">← Home</a>
   <p class="kicker">Owner only</p>
-  <h1>Manage <span>Access.</span> 🔐</h1>
-  <p class="muted">Only you can create invitations. There can be exactly 3 accounts.</p>
+  <h1>Invite <span>Members. 🎟️</span></h1>
+  <p class="muted">Only you can create invitations. Our little universe holds {{ max_users }} places.</p>
 </section>
 
 <div class="owner-grid">
@@ -13,22 +13,22 @@
     <div class="owner-card-head">
       <div>
         <p class="kicker">Private invitations</p>
-        <h2>Invite someone</h2>
+        <h2>Create an invite</h2>
       </div>
       <span class="slot-count">{{ user_count }}/{{ max_users }}</span>
     </div>
     {% if user_count < max_users %}
       <form method="post">
-        <button class="button button-primary full" type="submit">＋ Generate one-time invite</button>
+        <button class="button button-primary full" type="submit">＋ &nbsp;Generate one-time invite</button>
       </form>
     {% else %}
-      <div class="limit-message">All three private places are currently occupied.</div>
+      <div class="limit-message">All {{ max_users }} private places are currently occupied.</div>
     {% endif %}
   </section>
 
   <section class="owner-card">
     <p class="kicker">Current members</p>
-    <h2>Our three seats</h2>
+    <h2>Who's in</h2>
     <div class="member-list">
       {% for member in members %}
       <div class="member-row">
@@ -46,7 +46,7 @@
 <section class="owner-card">
   <div class="owner-card-head">
     <div>
-      <p class="kicker">Unused</p>
+      <p class="kicker">Share this link privately</p>
       <h2>Active invites</h2>
     </div>
   </div>
@@ -54,7 +54,7 @@
     <div class="invite-list">
       {% for invite in active %}
       <div class="invite-row">
-        <div>
+        <div class="invite-code-wrap">
           <code>{{ invite.code }}</code>
           <small>Created {{ invite.created_at.strftime('%d %b %Y · %I:%M %p') }}</small>
         </div>

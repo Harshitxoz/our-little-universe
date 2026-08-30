@@ -1,29 +1,52 @@
 {% extends "base.html" %}
 {% block title %}{{ title }} · Our Little Universe{% endblock %}
 {% block content %}
-<section class="page-intro">
+<section class="page-intro gallery-intro">
   <a class="back" href="{{ url_for('index') }}">← Home</a>
   <p class="kicker">Our photo garden</p>
-  <h1>{{ title }} <span>{{ categories[category].icon }}</span></h1>
+  <h1>{{ title }} {% if category %}<span>{{ categories[category].icon }}</span>{% else %}<span>🌻</span>{% endif %}</h1>
   <p class="muted">{{ items|length }} memories in this corner.</p>
 
-  <div class="year-filters">
-    <a class="{{ 'active' if not selected_year else '' }}" href="{{ url_for('gallery', category=category) }}">All</a>
-    {% for y in years|reverse %}
-      <a class="{{ 'active' if selected_year == y|string else '' }}" href="{{ url_for('gallery', category=category, year=y) }}">{{ y }}</a>
-    {% endfor %}
+  <div class="gallery-toolbar">
+    <div class="category-tabs">
+      <a class="{{ 'active' if not category else '' }}"
+         href="{{ url_for('gallery_all', year=selected_year) if selected_year else url_for('gallery_all') }}">All Photos</a>
+      {% for key, info in categories.items() %}
+      <a class="{{ 'active' if category == key else '' }}"
+         href="{{ url_for('gallery', category=key, year=selected_year) if selected_year else url_for('gallery', category=key) }}">{{ info.icon }} {{ info.name }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="gallery-filters">
+      <div class="year-filters">
+        {% set all_url = url_for('gallery_all') if not category else url_for('gallery', category=category) %}
+        <a class="{{ 'active' if not selected_year else '' }}" href="{{ all_url }}">All</a>
+        {% for y in years|reverse %}
+          {% set year_url = url_for('gallery_all', year=y) if not category else url_for('gallery', category=category, year=y) %}
+          <a class="{{ 'active' if selected_year == y|string else '' }}" href="{{ year_url }}">{{ y }}</a>
+        {% endfor %}
+      </div>
+      <div class="gallery-search">
+        <span>⌕</span>
+        <input type="search" data-gallery-search placeholder="Filter these memories…" aria-label="Filter memories">
+      </div>
+    </div>
   </div>
 </section>
 
 {% if items %}
-<div class="memory-grid">
+<div class="memory-grid" data-gallery-grid>
   {% for item in items %}
     {% include "_photo_card.html" %}
   {% endfor %}
 </div>
+<div class="gallery-empty-filter empty-card" hidden>
+  <span>⌕</span>
+  <h3>No memory matches your filter.</h3>
+</div>
 {% else %}
 <div class="empty-card">
-  <span>{{ categories[category].icon }}</span>
+  <span>🌻</span>
   <h3>This corner is waiting for a memory.</h3>
   <a class="button button-primary" href="{{ url_for('add_photo') }}">＋ Add Memory</a>
 </div>

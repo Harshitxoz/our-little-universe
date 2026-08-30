@@ -1,9 +1,20 @@
 {% extends "base.html" %}
-{% block title %}Not Found · Our Little Universe{% endblock %}
+{% block title %}404 · Our Little Universe{% endblock %}
 {% block content %}
-<div class="empty-card">
-  <span>🌻</span>
-  <h3>This page wandered away.</h3>
-  <a class="button button-primary" href="{{ url_for('index') }}">Back home</a>
+<div class="notfound-page">
+  <div class="notfound-scene">
+    <span class="notfound-moon"></span>
+    <span class="notfound-star s1">✦</span>
+    <span class="notfound-star s2">✧</span>
+    <span class="notfound-star s3">✦</span>
+    <span class="notfound-star s4">✧</span>
+    <span class="notfound-sunflower">🌻</span>
+    <span class="notfound-cat">🐱</span>
+    <div class="notfound-copy">
+      <h1>404</h1>
+      <p>Looks like this memory wandered away.</p>
+      <a class="memory-button gold" href="{{ url_for('index') }}">← &nbsp;Back to Home</a>
+    </div>
+  </div>
 </div>
 {% endblock %}

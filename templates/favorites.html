@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}My Favorites · Our Little Universe{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <a class="back" href="{{ url_for('index') }}">← Home</a>
+  <p class="kicker">Kept close</p>
+  <h1>My <span>Favorites ❤️</span></h1>
+  <p class="muted">{{ items|length }} treasured memory{% if items|length != 1 %}s{% endif %}.</p>
+</section>
+
+{% if items %}
+<div class="memory-grid">
+  {% for item in items %}
+    {% include "_photo_card.html" %}
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-card">
+  <span>❤️</span>
+  <h3>No favourites yet.</h3>
+  <p>Tap the ♡ on any photo to keep it here.</p>
+  <a class="button button-primary" href="{{ url_for('gallery_all') }}">Browse gallery</a>
+</div>
+{% endif %}
+{% endblock %}
